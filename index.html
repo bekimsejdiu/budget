@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<title>Budget</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F2F5F4;--card:#FFFFFF;--ink:#13211D;--mute:#667570;--line:#DDE5E2;--out:#9B2C5B;--outbg:#F8E7EE;--in:#0F766E;--inbg:#DDF3EF;--btn:#13211D;--btnink:#FFFFFF;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1513;--card:#17211E;--ink:#E8EFEC;--mute:#8FA19A;--line:#26332F;--out:#F08DB4;--outbg:#3A1F2D;--in:#5FD3C6;--inbg:#143531;--btn:#E8EFEC;--btnink:#0E1513;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1513;--card:#17211E;--ink:#E8EFEC;--mute:#8FA19A;--line:#26332F;--out:#F08DB4;--outbg:#3A1F2D;--in:#5FD3C6;--inbg:#143531;--btn:#E8EFEC;--btnink:#0E1513;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.nav h1{font-size:17px;font-weight:700;margin:0}
+.bal{padding:6px 4px 18px}
+.bal small{color:var(--mute);font-size:13px}
+.bal .big{font-size:42px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.split{display:flex;gap:10px;margin-bottom:16px}
+.split div{flex:1;border-radius:14px;padding:12px 14px;font-variant-numeric:tabular-nums}
+.split .i{background:var(--inbg);color:var(--in)}
+.split .o{background:var(--outbg);color:var(--out)}
+.split small{display:block;font-size:12px;opacity:.85}
+.split b{font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:10px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on.o{background:var(--out);color:var(--card)}
+.seg button.on.i{background:var(--in);color:var(--card)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;min-height:46px}
+input.amt{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
+.go{width:100%;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;padding:14px;cursor:pointer;min-height:48px}
+h2{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 12px}
+.bar{margin-bottom:10px}
+.bar .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.bar .tr{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar .f{height:100%;background:var(--out);border-radius:4px}
+.e{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.e:last-child{border:0}
+.e .m{flex:1;min-width:0}
+.e .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e .s{font-size:12px;color:var(--mute)}
+.e .a{font-weight:700;font-variant-numeric:tabular-nums}
+.e .a.o{color:var(--out)}.e .a.i{color:var(--in)}
+.e button{border:0;background:transparent;color:var(--mute);font-size:18px;width:36px;height:36px;cursor:pointer}
+.empty{color:var(--mute);text-align:center;padding:18px 0;font-size:14px}
+.stat{text-align:center;color:var(--mute);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <button id="prev" aria-label="Voriger Monat">‹</button>
+    <h1 id="mlabel"></h1>
+    <button id="next" aria-label="Nächster Monat">›</button>
+  </div>
+  <div class="bal"><small>Bilanz</small><div class="big" id="bal">0,00 €</div></div>
+  <div class="split">
+    <div class="i"><small>Einnahmen</small><b id="tin">0,00 €</b></div>
+    <div class="o"><small>Ausgaben</small><b id="tout">0,00 €</b></div>
+  </div>
+
+  <div class="card">
+    <div class="seg"><button class="on o" id="m-out">Ausgabe</button><button id="m-in">Einnahme</button></div>
+    <input class="amt" id="amt" type="text" inputmode="decimal" placeholder="0,00 €" autocomplete="off">
+    <select id="cat" aria-label="Kategorie"></select>
+    <div class="two"><input id="note" type="text" placeholder="Notiz (optional)" autocomplete="off"><input id="date" type="date"></div>
+    <button class="go" id="add">Speichern</button>
+  </div>
+
+  <div class="card" id="bcard"><h2>Ausgaben nach Kategorie</h2><div id="bars"></div></div>
+  <div class="card"><h2>Einträge</h2><div id="list"></div></div>
+  <div class="stat" id="status"></div>
+</div>
+
+<script>
+var CATS={out:["Lebensmittel","Restaurant","Transport","Wohnen","Kleidung","Gesundheit","Freizeit","Sonstiges"],in:["Gehalt","Nebenjob","Geschenk","Erstattung","Sonstiges"]};
+var mode="out",entries=[],col=null,cur=new Date(),synced=false;
+var LS="budget_entries_v1";
+function $(i){return document.getElementById(i)}
+function fmt(n){return new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n)}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function mkey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function loadLocal(){try{entries=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){entries=[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(entries))}catch(e){}}
+function fillCats(){var s=$("cat");s.textContent="";CATS[mode].forEach(function(c){var o=document.createElement("option");o.textContent=c;s.appendChild(o)})}
+function setMode(m){mode=m;$("m-out").className=m==="out"?"on o":"";$("m-in").className=m==="in"?"on i":"";fillCats()}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+
+function render(){
+  var key=mkey(cur);
+  $("mlabel").textContent=cur.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+  var list=entries.filter(function(e){return (e.date||"").indexOf(key)===0}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0)});
+  var tin=0,tout=0,by={};
+  list.forEach(function(e){if(e.type==="in")tin+=e.amt;else{tout+=e.amt;by[e.cat]=(by[e.cat]||0)+e.amt}});
+  $("tin").textContent=fmt(tin);$("tout").textContent=fmt(tout);
+  var b=tin-tout;$("bal").textContent=fmt(b);$("bal").style.color=b<0?"var(--out)":"var(--ink)";
+  var bars=$("bars");bars.textContent="";
+  var cats=Object.keys(by).sort(function(a,c){return by[c]-by[a]});
+  $("bcard").style.display=cats.length?"block":"none";
+  cats.forEach(function(c){var r=el("div","bar"),t=el("div","t");t.appendChild(el("span","",c));t.appendChild(el("span","",fmt(by[c])));var tr=el("div","tr"),f=el("div","f");f.style.width=Math.round(by[c]/tout*100)+"%";tr.appendChild(f);r.appendChild(t);r.appendChild(tr);bars.appendChild(r)});
+  var L=$("list");L.textContent="";
+  if(!list.length){L.appendChild(el("div","empty","Noch keine Einträge in diesem Monat"));return}
+  list.forEach(function(e){
+    var row=el("div","e"),m=el("div","m");
+    m.appendChild(el("div","n",e.note||e.cat));
+    var d=new Date(e.date+"T00:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+    m.appendChild(el("div","s",d+" · "+e.cat));
+    row.appendChild(m);
+    row.appendChild(el("div","a "+(e.type==="in"?"i":"o"),(e.type==="in"?"+":"−")+fmt(e.amt)));
+    var x=el("button","","✕");x.setAttribute("aria-label","Löschen");x.onclick=function(){del(e.id)};
+    row.appendChild(x);L.appendChild(row);
+  });
+}
+
+function status(t){$("status").textContent=t}
+function add(){
+  var raw=$("amt").value.replace(/[^0-9,.\-]/g,"").replace(/\./g,"").replace(",",".");
+  var amt=Math.abs(parseFloat(raw));
+  if(!amt||isNaN(amt)){$("amt").focus();return}
+  var e={id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:mode,amt:Math.round(amt*100)/100,cat:$("cat").value,note:$("note").value.trim(),date:$("date").value||today(),ts:Date.now()};
+  $("amt").value="";$("note").value="";
+  if(col){
+    var id=e.id,body={type:e.type,amt:e.amt,cat:e.cat,note:e.note,date:e.date,ts:e.ts};
+    col.doc(id).set(body).catch(function(){status("Speichern fehlgeschlagen – bitte erneut versuchen")});
+  }else{entries.push(e);saveLocal();render()}
+  var d=new Date(e.date+"T00:00:00");if(!isNaN(d)&&mkey(d)!==mkey(cur)){cur=d}
+  render();
+}
+function del(id){
+  if(col){col.doc(id).delete().catch(function(){status("Löschen fehlgeschlagen")})}
+  else{entries=entries.filter(function(e){return e.id!==id});saveLocal();render()}
+}
+
+$("m-out").onclick=function(){setMode("out")};
+$("m-in").onclick=function(){setMode("in")};
+$("add").onclick=add;
+$("amt").addEventListener("keydown",function(e){if(e.key==="Enter")add()});
+$("prev").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+$("next").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$("date").value=today();
+fillCats();loadLocal();render();
+status("Lokal gespeichert (nur dieses Gerät)");
+
+(async function(){
+  try{
+    if(!window.claude||!claude.use)return;
+    var db=await claude.use("db"),user=await claude.use("user");
+    if(!db||!user)return;
+    var uid=await user.id();
+    var c=db.collection("data/users/"+uid+"/entries");
+    var timer=setTimeout(function(){if(!synced)status("Sync nicht erreichbar – Daten evtl. nicht aktuell")},10000);
+    c.onSnapshot(function(snap){
+      var cloud=snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});
+      if(!synced&&snap.empty&&!snap.metadata.fromCache){
+        var local=entries.slice();
+        local.forEach(function(e){c.doc(e.id).set({type:e.type,amt:e.amt,cat:e.cat,note:e.note||"",date:e.date,ts:e.ts||0}).catch(function(){})});
+      }
+      col=c;entries=cloud;
+      if(!snap.metadata.fromCache){synced=true;clearTimeout(timer);status("Synchronisiert auf all deinen Geräten")}
+      saveLocal();render();
+    },function(){status("Sync-Fehler – lokal gespeichert")});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
